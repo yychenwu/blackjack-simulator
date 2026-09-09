@@ -19,10 +19,11 @@ OUTCOME_ZH = {
 
 
 class GameEngine:
-    def __init__(self, bankroll: int, min_bet: int, num_decks: int = 6):
+    def __init__(self, bankroll: int, min_bet: int, num_decks: int = 6, macau_rule: bool = False):
         self.initial_bankroll = bankroll
         self.bankroll = bankroll
         self.min_bet = min_bet
+        self.macau_rule = macau_rule  # 澳門規則：莊家明牌 A 時不可投降
         self.shoe = Shoe(num_decks)
 
         self.player_hands: list = []
@@ -55,6 +56,8 @@ class GameEngine:
         return h.is_pair() and len(self.player_hands) < 4 and self.bankroll >= h.bet
 
     def can_surrender(self) -> bool:
+        if self.macau_rule and self.dealer_upcard() == 'A':
+            return False
         h = self.current_hand()
         return len(h.cards) == 2 and not h.is_split_hand
 

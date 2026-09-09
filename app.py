@@ -222,7 +222,11 @@ with tab2:
 # ════════════════════════════════════════════════════════
 with tab3:
     st.subheader("實戰模式")
-    st.caption("6 副牌 / S17 / BJ 3:2 / DAS / 最多 4 手 / Late Surrender　—　補牌過程即時監控策略正確性")
+    if st.session_state.get('live_ge') is not None and st.session_state.live_ge.macau_rule:
+        st.caption("6 副牌 / S17 / BJ 3:2 / DAS / 最多 4 手 / 🀄 澳門規則（莊家明牌 A 不可投降）"
+                   "　—　補牌過程即時監控策略正確性")
+    else:
+        st.caption("6 副牌 / S17 / BJ 3:2 / DAS / 最多 4 手 / Late Surrender　—　補牌過程即時監控策略正確性")
 
     if 'live_ge' not in st.session_state:
         st.session_state.live_ge = None
@@ -234,6 +238,14 @@ with tab3:
     # ── Setup（尚未初始化）────────────────────────────────────────────────
     if ge is None:
         st.markdown("#### ⚙️ 遊戲設定")
+        ruleset = st.radio(
+            "規則版本",
+            ["標準規則", "🀄 澳門規則"],
+            horizontal=True,
+            key="live_setup_ruleset",
+        )
+        if ruleset == "🀄 澳門規則":
+            st.caption("莊家明牌為 **A** 時不可投降（其餘規則同標準版）")
         sc1, sc2 = st.columns(2)
         with sc1:
             init_bankroll = st.number_input("初始本金 ($)", min_value=100, value=10000, step=500,
@@ -242,7 +254,10 @@ with tab3:
             min_bet_val = st.number_input("最低注 ($)", min_value=1, value=100, step=25,
                                           key="live_setup_minbet")
         if st.button("🃏 開始遊戲", type="primary", use_container_width=True, key="live_start"):
-            st.session_state.live_ge = GameEngine(int(init_bankroll), int(min_bet_val))
+            st.session_state.live_ge = GameEngine(
+                int(init_bankroll), int(min_bet_val),
+                macau_rule=(ruleset == "🀄 澳門規則"),
+            )
             st.session_state.live_last_entry = None
             st.rerun()
 
